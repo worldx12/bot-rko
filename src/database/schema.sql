@@ -1,0 +1,33 @@
+CREATE TABLE IF NOT EXISTS settings (cle TEXT PRIMARY KEY, valeur TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS tickets (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, salon_id TEXT, auteur_id TEXT NOT NULL, type TEXT NOT NULL,
+  statut TEXT NOT NULL DEFAULT 'ouvert', pris_par TEXT, ferme_par TEXT, cree INTEGER NOT NULL, ferme INTEGER, transcription TEXT);
+CREATE UNIQUE INDEX IF NOT EXISTS un_ticket_ouvert ON tickets(auteur_id) WHERE statut = 'ouvert';
+CREATE TABLE IF NOT EXISTS equipes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, nom TEXT NOT NULL UNIQUE COLLATE NOCASE, capitaine_id TEXT NOT NULL, vocal_id TEXT);
+CREATE TABLE IF NOT EXISTS equipe_membres (
+  equipe_id INTEGER NOT NULL REFERENCES equipes(id) ON DELETE CASCADE, user_id TEXT NOT NULL UNIQUE);
+CREATE TABLE IF NOT EXISTS profils (
+  user_id TEXT PRIMARY KEY, pseudo TEXT, rank TEXT, mode TEXT, niveau TEXT, objectif TEXT, dispo TEXT, micro INTEGER);
+CREATE TABLE IF NOT EXISTS recherches (
+  user_id TEXT PRIMARY KEY, salon_id TEXT, message_id TEXT, expire INTEGER NOT NULL, interesses TEXT NOT NULL DEFAULT '[]');
+CREATE TABLE IF NOT EXISTS annonces (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, type TEXT NOT NULL, auteur_id TEXT NOT NULL, salon_id TEXT NOT NULL, message_id TEXT,
+  titre TEXT, description TEXT, date TEXT, image TEXT, lien TEXT, bouton TEXT, mention INTEGER DEFAULT 0, cree INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS evenements (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, nom TEXT NOT NULL, description TEXT NOT NULL, debut INTEGER NOT NULL, type TEXT NOT NULL,
+  max INTEGER NOT NULL, responsable_id TEXT NOT NULL, salon_id TEXT, message_id TEXT, rappels TEXT NOT NULL DEFAULT '[]');
+CREATE TABLE IF NOT EXISTS participants (
+  evenement_id INTEGER NOT NULL REFERENCES evenements(id) ON DELETE CASCADE, user_id TEXT NOT NULL, PRIMARY KEY (evenement_id, user_id));
+CREATE TABLE IF NOT EXISTS candidatures (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT NOT NULL, reponses TEXT NOT NULL, statut TEXT NOT NULL DEFAULT 'attente', traite_par TEXT, cree INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS sondages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, type TEXT NOT NULL, question TEXT NOT NULL, options TEXT NOT NULL, auteur_id TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS votes (
+  sondage_id INTEGER NOT NULL REFERENCES sondages(id) ON DELETE CASCADE, user_id TEXT NOT NULL, choix INTEGER NOT NULL, PRIMARY KEY (sondage_id, user_id));
+CREATE TABLE IF NOT EXISTS giveaways (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, lot TEXT NOT NULL, gagnants INTEGER NOT NULL, fin INTEGER NOT NULL, auteur_id TEXT NOT NULL,
+  salon_id TEXT, message_id TEXT, termine INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS giveaway_entrees (
+  giveaway_id INTEGER NOT NULL REFERENCES giveaways(id) ON DELETE CASCADE, user_id TEXT NOT NULL, PRIMARY KEY (giveaway_id, user_id));
+CREATE TABLE IF NOT EXISTS logs (id INTEGER PRIMARY KEY AUTOINCREMENT, type TEXT NOT NULL, texte TEXT NOT NULL, cree INTEGER NOT NULL);
